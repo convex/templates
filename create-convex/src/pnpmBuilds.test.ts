@@ -96,6 +96,41 @@ describe("allowPnpmBuilds on pnpm 11", () => {
     });
   });
 
+  it("keeps builds a template declined declined", () => {
+    write(
+      "pnpm-workspace.yaml",
+      "onlyBuiltDependencies: [sharp]\nignoredBuiltDependencies: [esbuild]\n",
+    );
+    write(
+      "package.json",
+      JSON.stringify({
+        name: "app",
+        pnpm: { ignoredBuiltDependencies: ["unrs-resolver"] },
+      }),
+    );
+    allowPnpmBuilds(root, allow, v(11));
+    expect(workspace().allowBuilds).toEqual({
+      sharp: true,
+      esbuild: false,
+      "@tailwindcss/oxide": true,
+      "unrs-resolver": false,
+    });
+  });
+
+  // A new pnpm-workspace.yaml would cut the app off from the workspace
+  // it's being made in.
+  it("doesn't make a new workspace inside an existing one", () => {
+    const app = path.join(root, "apps", "web");
+    fs.mkdirSync(app, { recursive: true });
+    fs.writeFileSync(path.join(app, "package.json"), '{"name":"web"}');
+    write("pnpm-workspace.yaml", "packages: [apps/*]\n");
+    expect(allowPnpmBuilds(app, allow, v(11))).toMatch(
+      /inside the pnpm workspace at .*pnpm-workspace\.yaml/,
+    );
+    expect(fs.existsSync(path.join(app, "pnpm-workspace.yaml"))).toBe(false);
+    expect(read("pnpm-workspace.yaml")).toBe("packages: [apps/*]\n");
+  });
+
   it.each([
     "allowBuilds:\n  sharp: true\n",
     '"allowBuilds":\n  sharp: true\n',
@@ -146,13 +181,22 @@ describe("allowPnpmBuilds on older pnpm", () => {
 
   it("leaves builds a template set in pnpm-workspace.yaml alone when pnpm reads them", () => {
     for (const [own, version] of [
-      ["packages: [apps/*]\nonlyBuiltDependencies:\n  - sharp\n", v(10, 0)],
+      ["packages: [apps/*]\nonlyBuiltDependencies:\n  - sharp\n", v(10, 6)],
       ["packages: [apps/*]\nallowBuilds:\n  sharp: true\n", v(10, 26)],
     ] as const) {
       write("pnpm-workspace.yaml", own);
       expect(allowPnpmBuilds(root, allow, version)).toBe(ownSettings);
       expect(pnpmField()).toBeUndefined();
     }
+  });
+
+  // pnpm 10.0-10.5 only read package.json's list.
+  it("still writes package.json when pnpm only reads it there", () => {
+    write(
+      "pnpm-workspace.yaml",
+      "packages: [apps/*]\nonlyBuiltDependencies:\n  - sharp\n",
+    );
+    expect(allowPnpmBuilds(root, allow, v(10, 5))).toBe(toPackageJson);
   });
 
   // allowBuilds arrived in pnpm 10.26, so earlier versions ignore it.

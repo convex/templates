@@ -32,8 +32,19 @@ export function pnpmVersion(
     : undefined;
 }
 
-const readsAllowBuilds = (v: PnpmVersion | undefined) =>
-  v !== undefined && (v.major > 10 || (v.major === 10 && v.minor >= 26));
+const atLeast = (v: PnpmVersion | undefined, major: number, minor: number) =>
+  v !== undefined &&
+  (v.major > major || (v.major === major && v.minor >= minor));
+
+// The nearest pnpm-workspace.yaml above the new project, if it's being made
+// inside an existing pnpm workspace.
+function parentWorkspace(root: string): string | undefined {
+  for (let dir = path.dirname(root); ; dir = path.dirname(dir)) {
+    const candidate = path.join(dir, "pnpm-workspace.yaml");
+    if (fs.existsSync(candidate)) return candidate;
+    if (path.dirname(dir) === dir) return undefined;
+  }
+}
 
 // Returns the line to print about it.
 export function allowPnpmBuilds(
@@ -55,7 +66,8 @@ export function allowPnpmBuilds(
   }
   const has = (key: string) => workspace?.has(key) ?? false;
   const ownSettings = "Using the template's own pnpm build script settings";
-  if (has("allowBuilds") && readsAllowBuilds(version)) return ownSettings;
+  // allowBuilds arrived in pnpm 10.26.
+  if (has("allowBuilds") && atLeast(version, 10, 26)) return ownSettings;
 
   const packageJsonPath = path.join(root, "package.json");
   const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
@@ -66,26 +78,43 @@ export function allowPnpmBuilds(
     `Pre-approved known dependency build scripts (check ${where} to change)`;
 
   if (version !== undefined && version.major >= 11) {
+    // A new pnpm-workspace.yaml would make the project its own workspace,
+    // cutting it off from the one it's being made in.
+    const parent = workspace ? undefined : parentWorkspace(root);
+    if (parent) {
+      return `This is inside the pnpm workspace at ${parent}: if pnpm says it ignored build scripts, add ${packages.join(" and ")} to allowBuilds there`;
+    }
     const doc = workspace ?? parseDocument("");
-    // pnpm 11 reads neither onlyBuiltDependencies list any more, so carry
-    // over the ones a template listed along with ours.
-    const fromWorkspace = doc.get("onlyBuiltDependencies");
-    const names = new Set([
-      ...(isSeq(fromWorkspace) ? listed(fromWorkspace.toJSON()) : []),
+    // pnpm 11 reads neither file's onlyBuiltDependencies or
+    // ignoredBuiltDependencies any more, so carry a template's choices over
+    // into allowBuilds along with ours. Its "no" wins over our "yes".
+    const fromWorkspace = (key: string) => {
+      const node = doc.get(key);
+      return isSeq(node) ? listed(node.toJSON()) : [];
+    };
+    const allowed = [
+      ...fromWorkspace("onlyBuiltDependencies"),
       ...fromPackageJson,
       ...packages,
+    ];
+    const declined = new Set([
+      ...fromWorkspace("ignoredBuiltDependencies"),
+      ...listed(pkg.pnpm?.ignoredBuiltDependencies),
     ]);
+    const names = new Set([...allowed, ...declined]);
     doc.set(
       "allowBuilds",
-      Object.fromEntries([...names].map((name) => [name, true])),
+      Object.fromEntries([...names].map((name) => [name, !declined.has(name)])),
     );
     fs.writeFileSync(workspacePath, doc.toString());
     return done("pnpm-workspace.yaml allowBuilds");
   }
 
-  // pnpm 10 also reads onlyBuiltDependencies from pnpm-workspace.yaml, and a
-  // template that set it there has chosen already.
-  if (has("onlyBuiltDependencies")) return ownSettings;
+  // From 10.6 pnpm also reads onlyBuiltDependencies from
+  // pnpm-workspace.yaml, and a template that set it there has chosen already.
+  if (has("onlyBuiltDependencies") && atLeast(version, 10, 6)) {
+    return ownSettings;
+  }
   pkg.pnpm = {
     ...pkg.pnpm,
     onlyBuiltDependencies: [...new Set([...fromPackageJson, ...packages])],
