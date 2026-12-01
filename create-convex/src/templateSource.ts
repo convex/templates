@@ -37,13 +37,17 @@ export function getTemplateRepoPath(
 
 // A Convex component's own repo (convex/aggregate, convex/presence...) has an
 // example app that imports the component by its package name, through the
-// package's `./convex.config` export. Renaming the package to the new
-// project's name would leave those imports pointing at nothing.
+// package's `./convex.config` export (or `./<sub>/convex.config` for a package
+// with several components). Renaming the package to the new project's name
+// would leave those imports pointing at nothing.
+const CONVEX_CONFIG_EXPORT = /^\.\/(.+\/)?convex\.config(\.[cm]?js)?$/;
+
 export function isComponentPackage(pkg: { exports?: unknown }) {
   const exports = pkg.exports;
   return (
     typeof exports === "object" &&
     exports !== null &&
-    Object.keys(exports).some((key) => key.startsWith("./convex.config"))
+    !Array.isArray(exports) &&
+    Object.keys(exports).some((key) => CONVEX_CONFIG_EXPORT.test(key))
   );
 }

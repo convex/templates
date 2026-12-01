@@ -211,6 +211,7 @@ async function init() {
     );
   } catch (cancelled: any) {
     console.log(cancelled.message);
+    process.exitCode = 1;
     return;
   }
 
@@ -282,14 +283,15 @@ async function init() {
   if (!component) {
     const packageJsonPath = path.join(root, "package.json");
     if (!fs.existsSync(packageJsonPath)) {
-      const [repoPath] = templateRepoPath.split("#");
+      const [repoPath, ref] = templateRepoPath.split("#");
+      const repoDir = repoPath.replace(/\/+$/, "");
       console.log(
-        red(`✖ ${bold(repoPath)} has no package.json to install from.`),
+        red(`✖ ${bold(repoDir)} has no package.json to install from.`),
       );
-      if (repoPath.split("/").length <= 2) {
+      if (repoDir.split("/").length <= 2) {
         console.log(
           `  If the app is in a subfolder, add it to the template, like ${bold(
-            `${repoPath}/path/to/app`,
+            `${repoDir}/path/to/app${ref ? `#${ref}` : ""}`,
           )}.`,
         );
       }
@@ -298,7 +300,7 @@ async function init() {
     }
     const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
 
-    if (isComponentPackage(pkg)) {
+    if (typeof pkg.name === "string" && isComponentPackage(pkg)) {
       console.log(
         `Keeping the package name ${bold(pkg.name)}: this is a Convex component, and its example imports it by that name.`,
       );
@@ -321,15 +323,18 @@ async function init() {
   if (root !== cwd) {
     process.chdir(root);
   }
+  let installed = true;
   try {
     console.log(`Installing dependencies with ${packageManager}...`);
     await installDependencies();
   } catch (error) {
     console.log(red("✖ Failed to install dependencies."));
     process.exitCode = 1;
+    installed = false;
   }
 
-  // Run initTemplate.mjs for component projects
+  // Run initTemplate.mjs for component projects. It only renames files, so
+  // it still runs when the install failed, which can be retried afterwards.
   if (component) {
     try {
       console.log(`\nConfiguring component...\n`);
@@ -350,6 +355,9 @@ async function init() {
     }\n`;
   }
 
+  if (!installed) {
+    message += `  ${packageManager} install\n`;
+  }
   message += `  ${packageManager} run dev\n`;
 
   // Add a link to the Convex docs

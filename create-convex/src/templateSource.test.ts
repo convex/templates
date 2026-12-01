@@ -36,10 +36,11 @@ describe("getTemplateRepoPath", () => {
   });
 
   it("falls back to an external convex/template-* repo", () => {
-    vi.spyOn(console, "log").mockImplementation(() => {});
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
     expect(getTemplateRepoPath("something-else", presets, undefined)).toBe(
       "convex/template-something-else#main",
     );
+    log.mockRestore();
   });
 });
 
@@ -55,7 +56,22 @@ describe("isComponentPackage", () => {
     ).toBe(true);
   });
 
+  it("spots one with several components, by their convex.config exports", () => {
+    expect(
+      isComponentPackage({
+        exports: { "./widgets/convex.config.js": "./dist/w/convex.config.js" },
+      }),
+    ).toBe(true);
+    expect(isComponentPackage({ exports: { "./convex.config": {} } })).toBe(
+      true,
+    );
+  });
+
   it("leaves apps alone", () => {
+    expect(
+      isComponentPackage({ exports: { "./convex.configurator": "./x.js" } }),
+    ).toBe(false);
+    expect(isComponentPackage({ exports: ["./convex.config.js"] })).toBe(false);
     expect(isComponentPackage({})).toBe(false);
     expect(isComponentPackage({ exports: "./index.js" })).toBe(false);
     expect(isComponentPackage({ exports: { ".": "./index.js" } })).toBe(false);
