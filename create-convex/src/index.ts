@@ -8,6 +8,7 @@ import prompts from "prompts";
 import { PackageManager, detectPackageManager } from "./packageManagers";
 import { isGitInstalled, printMissingGitMessage } from "./git";
 import { getTemplateRepoPath, isComponentPackage } from "./templateSource";
+import { allowPnpmBuilds, pnpmMajorVersion } from "./pnpmBuilds";
 
 // Avoids autoconversion to number of the project name by defining that the args
 // non associated with an option ( _ ) needs to be parsed as a string. See #4606
@@ -378,18 +379,18 @@ async function installDependencies(): Promise<void> {
   if (packageManager === "pnpm") {
     // Any reasonable-to-trust deps that have build scripts used in any templates
     const buildScriptDepsAllowList = ["esbuild", "@tailwindcss/oxide"];
-    const packageJsonPath = "package.json";
-    const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
-
-    pkg.pnpm = {
-      ...pkg.pnpm,
-      onlyBuiltDependencies: buildScriptDepsAllowList,
-    };
-
-    fs.writeFileSync(packageJsonPath, JSON.stringify(pkg, null, 2));
+    const pnpmMajor = pnpmMajorVersion(
+      process.env.npm_config_user_agent,
+      () => spawn.sync("pnpm", ["--version"], { encoding: "utf8" }).stdout,
+    );
+    const where = allowPnpmBuilds(
+      process.cwd(),
+      buildScriptDepsAllowList,
+      pnpmMajor,
+    );
 
     console.log(
-      "Pre-approved known dependncy build scripts (check package.json pnpm.onlyBuiltDependencies to change)",
+      `Pre-approved known dependency build scripts (check ${where} to change)`,
     );
   }
 

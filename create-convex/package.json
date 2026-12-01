@@ -30,7 +30,7 @@
     "prepare": "patch-package"
   },
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=22.0.0"
   },
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",
