@@ -7,50 +7,72 @@
 //   package.json, and refuse a pnpm-workspace.yaml with no `packages` list.
 import fs from "fs";
 import path from "path";
+import { isSeq, parseDocument } from "yaml";
 
+// `pnpm --version` run in the new project, which is the pnpm that will
+// install it: pnpm and Corepack switch to the version a template pins in
+// "packageManager", so the pnpm that launched create-convex can differ.
 export function pnpmMajorVersion(
+  versionInProject: string | undefined,
   userAgent: string | undefined,
-  getVersion: () => string | undefined,
 ): number | undefined {
+  // The version is the last line; pnpm can print warnings before it.
+  const fromProject = versionInProject
+    ?.trim()
+    .split(/\r?\n/)
+    .pop()
+    ?.match(/^(\d+)\.\d+/)?.[1];
   // e.g. "pnpm/11.29.0 npm/? node/v24.22.1 darwin arm64"
-  const fromAgent = userAgent?.match(/\bpnpm\/(\d+)\./)?.[1];
-  const version =
-    fromAgent ??
-    getVersion()
-      ?.trim()
-      .match(/^(\d+)\./)?.[1];
+  const version = fromProject ?? userAgent?.match(/\bpnpm\/(\d+)\./)?.[1];
   return version === undefined ? undefined : Number(version);
 }
 
-// Returns the file the list went into, for the message after it.
+// Returns where the list went, for the message after it, or undefined when
+// the template already says which builds it allows and was left as it is.
 export function allowPnpmBuilds(
   root: string,
   packages: string[],
   pnpmMajor: number | undefined,
-): string {
+): string | undefined {
+  const workspacePath = path.join(root, "pnpm-workspace.yaml");
+  const workspace = fs.existsSync(workspacePath)
+    ? parseDocument(fs.readFileSync(workspacePath, "utf8"))
+    : undefined;
+  // Leave a file we can't read safely alone: pnpm reports its own error.
+  if (workspace && workspace.errors.length > 0) return undefined;
+  const has = (key: string) => workspace?.has(key) ?? false;
+  if (has("allowBuilds")) return undefined;
+
   if (pnpmMajor !== undefined && pnpmMajor >= 11) {
-    const workspacePath = path.join(root, "pnpm-workspace.yaml");
-    const existing = fs.existsSync(workspacePath)
-      ? fs.readFileSync(workspacePath, "utf8")
-      : "";
-    // A template that already says which builds it allows knows best.
-    if (!/^allowBuilds:/m.test(existing)) {
-      const entries = packages.map((name) => `  "${name}": true`).join("\n");
-      const separator =
-        existing === "" ? "" : existing.endsWith("\n") ? "\n" : "\n\n";
-      fs.writeFileSync(
-        workspacePath,
-        `${existing}${separator}allowBuilds:\n${entries}\n`,
-      );
-    }
+    const doc = workspace ?? parseDocument("");
+    // pnpm 11 doesn't read onlyBuiltDependencies any more, so carry over
+    // the ones a template listed there along with ours.
+    const listed = doc.get("onlyBuiltDependencies");
+    const theirs: unknown[] = isSeq(listed) ? listed.toJSON() : [];
+    doc.set(
+      "allowBuilds",
+      Object.fromEntries(
+        [...new Set([...theirs.map(String), ...packages])].map((name) => [
+          name,
+          true,
+        ]),
+      ),
+    );
+    fs.writeFileSync(workspacePath, doc.toString());
     return "pnpm-workspace.yaml allowBuilds";
   }
 
+  // pnpm 10 also reads onlyBuiltDependencies from pnpm-workspace.yaml, and a
+  // template that set it there has chosen already.
+  if (has("onlyBuiltDependencies")) return undefined;
   const packageJsonPath = path.join(root, "package.json");
   const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
+  const theirs: unknown = pkg.pnpm?.onlyBuiltDependencies;
   pkg.pnpm = {
     ...pkg.pnpm,
-    onlyBuiltDependencies: packages,
+    onlyBuiltDependencies: [
+      ...new Set([...(Array.isArray(theirs) ? theirs : []), ...packages]),
+    ],
   };
   fs.writeFileSync(packageJsonPath, JSON.stringify(pkg, null, 2));
   return "package.json pnpm.onlyBuiltDependencies";

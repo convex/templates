@@ -380,8 +380,8 @@ async function installDependencies(): Promise<void> {
     // Any reasonable-to-trust deps that have build scripts used in any templates
     const buildScriptDepsAllowList = ["esbuild", "@tailwindcss/oxide"];
     const pnpmMajor = pnpmMajorVersion(
+      spawn.sync("pnpm", ["--version"], { encoding: "utf8" }).stdout,
       process.env.npm_config_user_agent,
-      () => spawn.sync("pnpm", ["--version"], { encoding: "utf8" }).stdout,
     );
     const where = allowPnpmBuilds(
       process.cwd(),
@@ -390,7 +390,9 @@ async function installDependencies(): Promise<void> {
     );
 
     console.log(
-      `Pre-approved known dependency build scripts (check ${where} to change)`,
+      where
+        ? `Pre-approved known dependency build scripts (check ${where} to change)`
+        : "Using the template's own pnpm build script settings",
     );
   }
 
