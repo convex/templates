@@ -8,7 +8,7 @@ import prompts from "prompts";
 import { PackageManager, detectPackageManager } from "./packageManagers";
 import { isGitInstalled, printMissingGitMessage } from "./git";
 import { getTemplateRepoPath, isComponentPackage } from "./templateSource";
-import { allowPnpmBuilds, pnpmMajorVersion } from "./pnpmBuilds";
+import { allowPnpmBuilds, pnpmVersion } from "./pnpmBuilds";
 
 // Avoids autoconversion to number of the project name by defining that the args
 // non associated with an option ( _ ) needs to be parsed as a string. See #4606
@@ -379,20 +379,12 @@ async function installDependencies(): Promise<void> {
   if (packageManager === "pnpm") {
     // Any reasonable-to-trust deps that have build scripts used in any templates
     const buildScriptDepsAllowList = ["esbuild", "@tailwindcss/oxide"];
-    const pnpmMajor = pnpmMajorVersion(
+    const version = pnpmVersion(
       spawn.sync("pnpm", ["--version"], { encoding: "utf8" }).stdout,
       process.env.npm_config_user_agent,
     );
-    const where = allowPnpmBuilds(
-      process.cwd(),
-      buildScriptDepsAllowList,
-      pnpmMajor,
-    );
-
     console.log(
-      where
-        ? `Pre-approved known dependency build scripts (check ${where} to change)`
-        : "Using the template's own pnpm build script settings",
+      allowPnpmBuilds(process.cwd(), buildScriptDepsAllowList, version),
     );
   }
 
