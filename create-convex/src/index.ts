@@ -300,7 +300,11 @@ async function init() {
     }
     const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
 
-    if (typeof pkg.name === "string" && isComponentPackage(pkg)) {
+    if (
+      typeof pkg.name === "string" &&
+      isValidPackageName(pkg.name) &&
+      isComponentPackage(pkg)
+    ) {
       console.log(
         `Keeping the package name ${bold(pkg.name)}: this is a Convex component, and its example imports it by that name.`,
       );
