@@ -26,13 +26,17 @@
       rangeStrategy: "bump",
     },
     {
-      description:
-        "Update the Convex package in its own group, without the minimum release age delay, and automerge it. Its own group (and prConcurrentLimit) keeps it from being bottlenecked behind the single 'Routine updates' PR slot.",
+      description: "Update the Convex package in its own group, without the minimum release age delay, and automerge it. Its own group (and prConcurrentLimit) keeps it from being bottlenecked behind the single 'Routine updates' PR slot.",
       groupName: "Convex",
       matchPackageNames: ["convex"],
       minimumReleaseAge: null,
       automerge: true,
       prConcurrentLimit: 0,
+    },
+    {
+      description: "Leave engines.node alone. It's the oldest Node a package supports, not the one CI runs on, and bumping it with each Node release told create-convex users on Node 22 and 24 to upgrade (#401 set it to >=26.13.1).",
+      matchDepTypes: ["engines"],
+      enabled: false,
     },
     {
       description: "Bypass minimum release age for other Convex packages",
