@@ -2,6 +2,18 @@
 // downloaded. Kept apart from index.ts, which starts the CLI when imported,
 // so these can be tested.
 
+// A template path typed with an extra slash (e.g. `user//repo`, as in #56)
+// should still work: collapse repeated slashes and drop leading/trailing
+// ones, so the URL handed to degit is well-formed. The `#ref` suffix, if
+// any, is left untouched.
+function normalizeTemplatePath(templateName: string): string {
+  const hashIndex = templateName.indexOf("#");
+  const path =
+    hashIndex === -1 ? templateName : templateName.slice(0, hashIndex);
+  const ref = hashIndex === -1 ? "" : templateName.slice(hashIndex);
+  return path.replace(/\/+/g, "/").replace(/^\/|\/$/g, "") + ref;
+}
+
 // E.g. `convex/templates/template-nextjs-convexauth#main`
 // or `atrakh/one-million-checkboxes`
 export function getTemplateRepoPath(
@@ -10,6 +22,7 @@ export function getTemplateRepoPath(
   // CONVEX_TEMPLATE_BRANCH, for working on the templates in this repo.
   branchOverride: string | undefined,
 ) {
+  templateName = normalizeTemplatePath(templateName);
   const branch = branchOverride || "main";
 
   // Does this look like a repo name already?
