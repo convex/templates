@@ -1,5 +1,11 @@
 # create-convex
 
+## 0.0.50
+
+### Patch Changes
+
+- Works with pnpm 11, which only reads which dependencies may run build scripts from pnpm-workspace.yaml, so `pnpm create convex` no longer fails with ERR_PNPM_IGNORED_BUILDS. Supports Node 22 and later again, matching `convex`, instead of asking for Node 26. ([#429](https://github.com/convex/templates/issues/429))
+
 ## 0.0.49
 
 ### Patch Changes
