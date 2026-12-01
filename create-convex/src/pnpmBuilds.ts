@@ -85,9 +85,10 @@ export function allowPnpmBuilds(
       return `This is inside the pnpm workspace at ${parent}: if pnpm says it ignored build scripts, add ${packages.join(" and ")} to allowBuilds there`;
     }
     const doc = workspace ?? parseDocument("");
-    // pnpm 11 reads neither file's onlyBuiltDependencies or
-    // ignoredBuiltDependencies any more, so carry a template's choices over
-    // into allowBuilds along with ours. Its "no" wins over our "yes".
+    // pnpm 11 reads none of onlyBuiltDependencies, ignoredBuiltDependencies
+    // and neverBuiltDependencies from either file any more, so carry a
+    // template's choices over into allowBuilds along with ours. Its "no"
+    // wins over our "yes".
     const fromWorkspace = (key: string) => {
       const node = doc.get(key);
       return isSeq(node) ? listed(node.toJSON()) : [];
@@ -97,10 +98,12 @@ export function allowPnpmBuilds(
       ...fromPackageJson,
       ...packages,
     ];
-    const declined = new Set([
-      ...fromWorkspace("ignoredBuiltDependencies"),
-      ...listed(pkg.pnpm?.ignoredBuiltDependencies),
-    ]);
+    const declined = new Set(
+      ["ignoredBuiltDependencies", "neverBuiltDependencies"].flatMap((key) => [
+        ...fromWorkspace(key),
+        ...listed(pkg.pnpm?.[key]),
+      ]),
+    );
     const names = new Set([...allowed, ...declined]);
     doc.set(
       "allowBuilds",

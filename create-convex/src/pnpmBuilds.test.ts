@@ -105,14 +105,17 @@ describe("allowPnpmBuilds on pnpm 11", () => {
       "package.json",
       JSON.stringify({
         name: "app",
-        pnpm: { ignoredBuiltDependencies: ["unrs-resolver"] },
+        pnpm: {
+          ignoredBuiltDependencies: ["unrs-resolver"],
+          neverBuiltDependencies: ["@tailwindcss/oxide"],
+        },
       }),
     );
     allowPnpmBuilds(root, allow, v(11));
     expect(workspace().allowBuilds).toEqual({
       sharp: true,
       esbuild: false,
-      "@tailwindcss/oxide": true,
+      "@tailwindcss/oxide": false,
       "unrs-resolver": false,
     });
   });
@@ -197,6 +200,7 @@ describe("allowPnpmBuilds on older pnpm", () => {
       "packages: [apps/*]\nonlyBuiltDependencies:\n  - sharp\n",
     );
     expect(allowPnpmBuilds(root, allow, v(10, 5))).toBe(toPackageJson);
+    expect(pnpmField()).toEqual({ onlyBuiltDependencies: allow });
   });
 
   // allowBuilds arrived in pnpm 10.26, so earlier versions ignore it.
