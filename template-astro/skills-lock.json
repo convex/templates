@@ -9,14 +9,6 @@
       "computedHash": "ea1f78a79a0f605ceb14059fc3ef61fafbc524a24325808ac3abb9381ee27c89",
       "installMode": "copy"
     },
-    "convex-add": {
-      "source": "convex/agent-skills",
-      "commit": "6766dd5bb469d6c93e5f4d3ea24b42a07185c2c3",
-      "sourceType": "github",
-      "skillPath": "skills/convex-add/SKILL.md",
-      "computedHash": "62a15e9588d056cd69b6e81327296a56ef48a16283bb8795299561c6e1f17bd7",
-      "installMode": "copy"
-    },
     "convex-advisor": {
       "source": "convex/agent-skills",
       "commit": "a4e8db88b6082753ddd6524066239b4919445d48",
@@ -151,14 +143,6 @@
       "sourceType": "github",
       "skillPath": "skills/convex-explain-app/SKILL.md",
       "computedHash": "8fd029098aeadad5dc6362acd7a26df0a80ef2286bc634b1debbca0855e5662c",
-      "installMode": "copy"
-    },
-    "convex-improve-convex-plugin": {
-      "source": "convex/agent-skills",
-      "commit": "6766dd5bb469d6c93e5f4d3ea24b42a07185c2c3",
-      "sourceType": "github",
-      "skillPath": "skills/convex-improve-convex-plugin/SKILL.md",
-      "computedHash": "dc4126f4d620c0795bc09a97d4ff15fd46f0fd67e52807da533a00ca2e0d0bfe",
       "installMode": "copy"
     },
     "convex-insights": {
