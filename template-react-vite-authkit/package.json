@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@workos-inc/authkit-react": "^0.16.3",
-    "convex": "^1.51.0",
+    "convex": "^1.51.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
