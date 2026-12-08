@@ -38,7 +38,7 @@ const FRAMEWORKS: Framework[] = [
   },
   {
     name: "tanstack-start",
-    display: "TanStack Start (Beta)",
+    display: "TanStack Start",
   },
   {
     name: "bare",
