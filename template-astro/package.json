@@ -13,7 +13,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "astro": "^5.18.2",
-    "convex": "^1.51.1",
+    "convex": "^1.51.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

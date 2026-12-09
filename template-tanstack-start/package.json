@@ -17,7 +17,7 @@
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "^1.169.5",
-    "convex": "^1.51.1",
+    "convex": "^1.51.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
