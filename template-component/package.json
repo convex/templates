@@ -67,7 +67,7 @@
   },
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",
-    "@changesets/cli": "3.0.3",
+    "@changesets/cli": "3.1.0",
     "@convex-dev/eslint-plugin": "^5.0.1",
     "@edge-runtime/vm": "^5.0.0",
     "@eslint/eslintrc": "^3.3.7",
@@ -85,7 +85,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
-    "pkg-pr-new": "^0.0.94",
+    "pkg-pr-new": "^0.0.95",
     "prettier": "3.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
