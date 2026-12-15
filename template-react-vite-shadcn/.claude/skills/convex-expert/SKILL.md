@@ -11,7 +11,7 @@ Always-on Convex backend specialist invoked before touching any code inside a co
 
 ## Workflow
 
-1. When about to write or edit any file under convex/: read convex/schema.ts first (and convex/_generated/ai/guidelines.md if present).
+1. Before editing code under `convex/`, read the project's `convex/schema.ts` if present. If `node_modules/convex/docs/what-to-use-when.md` exists, read it and the relevant guide in that directory for API details that match the installed version.
 2. Write all Convex functions in object form with both args and returns validators on every registered function.
 3. Use withIndex(...) for every read path — never .filter() for anything that would be a SQL WHERE clause.
 4. Default to internalQuery/internalMutation/internalAction; promote to public only when a client hook needs it.
