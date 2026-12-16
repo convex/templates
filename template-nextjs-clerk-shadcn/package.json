@@ -2,6 +2,9 @@
   "name": "convex-nextjs-template",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "convex dev --start 'next dev'",
     "typecheck": "tsc --noEmit",
@@ -47,7 +50,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
     "cmdk": "^0.2.0",
-    "convex": "^1.44.0",
+    "convex": "^1.51.2",
     "date-fns": "^2.30.0",
     "eslint": "8.57.1",
     "eslint-config-next": "^14.1.4",
