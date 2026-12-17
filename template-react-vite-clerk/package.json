@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@clerk/clerk-react": "^5.61.12",
-    "convex": "^1.51.2",
+    "convex": "^1.52.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
