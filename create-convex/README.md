@@ -21,12 +21,17 @@ npm create convex@latest my-app -- -t bare
 Currently supported template presets include:
 
 - `bare`
-- `nextjs-shadcn`
+- `nextjs`
+- `nextjs-authkit`
 - `nextjs-clerk`
-- `nextjs-convexauth-shadcn`
-- `nextjs-lucia-shadcn`
-- `react-vite-clerk-shadcn`
-- `react-vite-shadcn`
+- `nextjs-convexauth`
+- `react-vite`
+- `react-vite-authkit`
+- `react-vite-clerk`
+- `react-vite-convexauth`
+- `tanstack-start`
+- `tanstack-start-authkit`
+- `tanstack-start-clerk`
 
 You can use `.` for the project name to scaffold in the current directory:
 

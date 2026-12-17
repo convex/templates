@@ -14,13 +14,13 @@ node <path to here>/create-convex/dist/index.mjs
 with arguments:
 
 ```sh
-node <path to here>/create-convex/dist/index.mjs -t react-vite-shadcn
+node <path to here>/create-convex/dist/index.mjs -t react-vite
 ```
 
 **Note:** With `npm create` `--` is required:
 
 ```sh
-npm create convex -- -t react-vite-shadcn
+npm create convex -- -t react-vite
 ```
 
 # Releases
