@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@convex-dev/auth": "^2.1.0",
-    "convex": "^1.51.2",
+    "convex": "^1.52.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
