@@ -20,6 +20,40 @@ describe("getTemplateRepoPath", () => {
     ).toBe("convex/presence/example");
   });
 
+  // https://github.com/convex/templates/issues/56
+  it("is resilient to a double slash in the template path", () => {
+    expect(
+      getTemplateRepoPath(
+        "michaelshimeles//nextjs-starter-kit",
+        presets,
+        undefined,
+      ),
+    ).toBe("michaelshimeles/nextjs-starter-kit");
+    expect(
+      getTemplateRepoPath("convex/presence//example", presets, undefined),
+    ).toBe("convex/presence/example");
+    expect(
+      getTemplateRepoPath("/misty-step/linejam/", presets, undefined),
+    ).toBe("misty-step/linejam");
+  });
+
+  it("keeps the ref when normalizing a double slash", () => {
+    expect(
+      getTemplateRepoPath(
+        "michaelshimeles//nextjs-starter-kit#main",
+        presets,
+        undefined,
+      ),
+    ).toBe("michaelshimeles/nextjs-starter-kit#main");
+    expect(
+      getTemplateRepoPath(
+        "michaelshimeles//nextjs-starter-kit",
+        presets,
+        "dev",
+      ),
+    ).toBe("michaelshimeles/nextjs-starter-kit#dev");
+  });
+
   it("keeps a ref the user gave", () => {
     expect(
       getTemplateRepoPath("misty-step/linejam#master", presets, "dev"),
